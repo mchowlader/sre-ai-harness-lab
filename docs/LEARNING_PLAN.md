@@ -3,7 +3,7 @@
 **Repository:** `https://github.com/mchowlader/sre-ai-harness-lab.git`  
 **Target Stack:** Python 3.12 (`uv`), Pydantic v2, `httpx`, OpenTelemetry, GitHub Codespaces, GitHub Actions  
 **LLM Providers (Free Cloud Tier):** Google AI Studio (Gemini API, primary) + Groq (fallback/fast model)  
-**Current Active Step:** `0.2 -> 0.3` (`0.2` `.devcontainer/devcontainer.json` written & JSON-validated locally; Codespace boot verification pending `/git-ship`)
+**Current Active Step:** `0.4` (`0.1`, `0.2`, `0.3` verified in GitHub Codespaces)
 
 ---
 
@@ -37,14 +37,14 @@ For **every** numbered step below (`0.1` through `5.4`), the mentor agent must f
   - **Concept & Why:** Prevent secret leaks (`.env`, `.env.*`), local tooling noise (`.agents/`), and bloated dependency trees before writing application code.
   - **Deliverable:** Updated `.gitignore` (replacing VisualStudio-only gaps with Python/`uv`/`.env.*`/`.agents/` rules) + minimal `pyproject.toml` (`python >=3.12`, `httpx`, `pydantic`, `pytest`).
   - **Verification Gate:** `git status --short` confirms `.agents/` is ignored and `pyproject.toml` parses cleanly.
-- [ ] **0.2 — Lightweight GitHub Codespaces Sandbox**
+- [x] **0.2 — Lightweight GitHub Codespaces Sandbox**
   - **Concept & Why:** Eliminate Windows-vs-Linux drift (line endings, paths, `stdio` subprocess behavior) without consuming local disk or RAM.
   - **Deliverable:** `.devcontainer/devcontainer.json` based on minimal Python 3.12 + `uv` + `gh` CLI (Docker-in-Docker enabled only when needed, lean base image).
   - **Verification Gate:** Codespace builds cleanly in GitHub and `uv --version` + `python --version` succeed inside the container.
-- [ ] **0.3 — Secret Hygiene & Free Provider Credentials**
+- [x] **0.3 — Secret Hygiene & Free Provider Credentials**
   - **Concept & Why:** Separate secret templates from live credentials; prefer GitHub Codespaces Secrets (injected env vars) over plaintext keys on disk.
   - **Deliverable:** `.env.example` documenting `GEMINI_API_KEY` and `GROQ_API_KEY` + setup guide for GitHub Codespaces Secrets.
-  - **Verification Gate:** `env | grep -E "GEMINI_API_KEY|GROQ_API_KEY"` shows keys injected in Codespaces without `.env` tracked in Git.
+  - **Verification Gate:** Safe presence check (`python -c "import os; print('GEMINI_SET:', bool(os.getenv('GEMINI_API_KEY')), 'GROQ_SET:', bool(os.getenv('GROQ_API_KEY')))"`) confirms both secrets are injected in Codespaces without printing key values or tracking `.env` in Git.
 - [ ] **0.4 — Dual-Provider Smoke Test**
   - **Concept & Why:** Validate network connectivity, API auth, and response payloads for both primary and fallback models before building agent logic.
   - **Deliverable:** `scripts/smoke_llm.py` using raw `httpx` to call both Gemini and Groq with a minimal prompt and print status + token metadata.
